@@ -22,7 +22,7 @@ except ImportError:
     HAS_PLOTS = False
 
 from docx import Document
-from docx.shared import Inches
+from docx.shared import Inches, Pt
 
 # Add backend to path
 sys.path.insert(0, str(Path(__file__).parent.parent / "backend"))
@@ -149,4 +149,3 @@ def main():
         chart_dir = Path(__file__).parent.parent / "docs"
         chart_dir.mkdir(exist_ok=True)
         chart_path = create_chart(entries, chart_dir)
-   
