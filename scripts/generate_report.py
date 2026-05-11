@@ -11,13 +11,18 @@ import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
-import pandas as pd
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+# Optional: pandas + matplotlib for charts
+try:
+    import pandas as pd
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    HAS_PLOTS = True
+except ImportError:
+    HAS_PLOTS = False
+
 from docx import Document
-from docx.shared import Inches, Pt, RGBColor
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Inches
 
 # Add backend to path
 sys.path.insert(0, str(Path(__file__).parent.parent / "backend"))
@@ -39,9 +44,9 @@ def fetch_data(period: str) -> list[dict]:
     return db.list(start_date=start)
 
 
-def create_chart(entries: list[dict], output_path: Path) -> Path:
-    """Generate a mood trend chart."""
-    if not entries:
+def create_chart(entries: list[dict], output_path: Path) -> Path | None:
+    """Generate a mood trend chart (requires pandas + matplotlib)."""
+    if not entries or not HAS_PLOTS:
         return None
 
     df = pd.DataFrame(entries)
@@ -138,15 +143,10 @@ def main():
     entries = fetch_data(args.period)
     print(f"Found {len(entries)} entries")
 
-    print("Creating chart...")
-    chart_dir = Path(__file__).parent.parent / "docs"
-    chart_dir.mkdir(exist_ok=True)
-    chart_path = create_chart(entries, chart_dir)
-
-    print("Generating report...")
-    docx_path = generate_docx(entries, chart_path, args.period)
-    print(f"Report saved to: {docx_path}")
-
-
-if __name__ == "__main__":
-    main()
+    chart_path = None
+    if HAS_PLOTS:
+        print("Creating chart...")
+        chart_dir = Path(__file__).parent.parent / "docs"
+        chart_dir.mkdir(exist_ok=True)
+        chart_path = create_chart(entries, chart_dir)
+   
