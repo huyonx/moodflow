@@ -38,6 +38,14 @@ class MoodDB:
                 (mood.id, mood.date, mood.moodLevel, mood.energyLevel, json.dumps(mood.tags)),
             )
 
+    def update(self, mood_id: str, mood_level: int, energy_level: int, tags: list[str]) -> bool:
+        with get_connection() as conn:
+            cursor = conn.execute(
+                "UPDATE moods SET mood_level = ?, energy_level = ?, tags = ? WHERE id = ?",
+                (mood_level, energy_level, json.dumps(tags), mood_id),
+            )
+            return cursor.rowcount > 0
+
     def list(self, start_date: str | None = None, end_date: str | None = None) -> list[dict]:
         query = "SELECT * FROM moods"
         params = []
@@ -87,14 +95,4 @@ class JournalDB:
         params = []
         conditions = []
         if start_date:
-            conditions.append("date >= ?")
-            params.append(start_date)
-        if end_date:
-            conditions.append("date <= ?")
-            params.append(end_date)
-        if conditions:
-            query += " WHERE " + " AND ".join(conditions)
-        query += " ORDER BY date DESC"
-
-        with get_connection() as conn:
-            return [dict(row) for row in conn.execute(query, params).fetchall()]
+            conditions.append("dat

@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from dateutil import parser
@@ -12,6 +13,7 @@ from database import MoodDB, JournalDB
 from analysis import MoodAnalyzer
 
 app = FastAPI(title="MoodFlow API", version="1.0.0")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 mood_db = MoodDB()
 journal_db = JournalDB()
 analyzer = MoodAnalyzer()
@@ -67,6 +69,13 @@ def create_mood(mood: MoodCreate):
     mood_db.insert(mood)
     return {"status": "created", "id": mood.id}
 
+@app.put("/api/moods/{mood_id}")
+def update_mood(mood_id: str, mood: MoodCreate):
+    success = mood_db.update(mood_id, mood.moodLevel, mood.energyLevel, mood.tags)
+    if not success:
+        raise HTTPException(status_code=404, detail="Mood entry not found")
+    return {"status": "updated", "id": mood_id}
+
 @app.get("/api/moods")
 def list_moods(start: Optional[str] = None, end: Optional[str] = None):
     return mood_db.list(start_date=start, end_date=end)
@@ -106,13 +115,4 @@ def generate_report(req: ReportRequest):
 
 # ─── Serve Frontend ─────────────────────────────────────────────────
 
-frontend_dir = Path(__file__).parent.parent / "frontend"
-if frontend_dir.exists():
-    app.mount("/", StaticFiles(directory=str(frontend_dir), html=True), name="frontend")
-
-
-# ─── Run ────────────────────────────────────────────────────────────
-
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+frontend_dir = Path(__file_

@@ -8,7 +8,7 @@
 /* === Reset & Base === */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#f5f7fa;--card:#fff;--primary:#5b7fff;--primary-light:#eef1ff;
+  --bg:#f5f7fa;--card:#fff;--primary:#14b8a6;--primary-light:#e6fffa;
   --text:#1a1a2e;--text-muted:#8e8ea0;--border:#e8ecf1;
   --shadow:0 2px 12px rgba(0,0,0,.06);--radius:14px;
   --safe-bottom:env(safe-area-inset-bottom,0px);
@@ -58,7 +58,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-seri
 .tag-input button{padding:8px 16px;background:var(--primary);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tag{padding:4px 12px;background:var(--primary-light);color:var(--primary);border-radius:12px;font-size:12px;cursor:pointer;transition:all .2s}
-.tag:hover{background:#d0dbff}
+.tag:hover{background:#b3f0e8}
 
 /* === Buttons === */
 .btn-primary{width:100%;padding:14px;background:var(--primary);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;transition:opacity .2s}
@@ -621,94 +621,74 @@ async function loadRecent() {
       return
     }
     $('#recentList').innerHTML = recent.map(m => `
-      <div class="entry-item">
+      <div class="entry-item" style="position:relative">
         <div class="meta">
           <span>${new Date(m.date).toLocaleDateString()}</span>
           <span>${EMOJIS[m.mood_level]}</span>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:flex-start">
           <span style="font-size:14px;font-weight:500">${moodLabel[m.mood_level]}</span>
-          ${m.tags?.length ? `<span style="font-size:11px;color:var(--primary);text-align:right;max-width:50%">${m.tags.map(t=>'<span class="tag-pill">#'+t+'</span>').join('')}</span>` : ''}
+          <span style="display:flex;align-items:center;gap:6px">
+            ${m.tags?.length ? `<span style="font-size:11px;color:var(--primary);text-align:right;max-width:45%">${m.tags.map(t=>'<span class="tag-pill">#'+t+'</span>').join('')}</span>` : ''}
+            <button class="edit-mood-btn" data-id="${m.id}" style="background:none;border:none;cursor:pointer;font-size:14px;padding:2px;opacity:.4;transition:opacity .2s" title="Edit">✏️</button>
+          </span>
         </div>
       </div>
     `).join('')
-  } catch (e) {
-    if (!e.message.includes('fetch')) showToast(t('error') + e.message, 'error')
-  }
-}
-
-// ======================================================
-// Journal
-// ======================================================
-$('#newJournalBtn').addEventListener('click', () => showJournalForm())
-
-async function loadJournals() {
-  try {
-    const entries = await api('/api/journal')
-    state.journals = entries
-    if (entries.length === 0) {
-      $('#journalList').innerHTML = `<div class="entry-empty">${t('journalEmpty')}</div>`
-      return
-    }
-    $('#journalList').innerHTML = entries.map(e => `
-      <div class="entry-item" data-id="${e.id}">
-        <h3>${e.title}</h3>
-        <div class="meta">
-          <span>${new Date(e.date).toLocaleDateString()}</span>
-        </div>
-        <div class="preview">${e.content.substring(0, 80)}${e.content.length > 80 ? '...' : ''}</div>
-      </div>
-    `).join('')
-    $('#journalList').querySelectorAll('.entry-item').forEach(el => {
-      el.addEventListener('click', () => {
-        const entry = state.journals.find(j => j.id === el.dataset.id)
-        if (entry) showJournalDetail(entry)
+    // Attach edit handlers
+    document.querySelectorAll('.edit-mood-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation()
+        const id = btn.dataset.id
+        const entry = state.moods.find(m => m.id === id)
+        if (entry) showEditMood(entry)
       })
+      btn.addEventListener('mouseenter', () => btn.style.opacity = '1')
+      btn.addEventListener('mouseleave', () => btn.style.opacity = '.4')
     })
   } catch (e) {
     if (!e.message.includes('fetch')) showToast(t('error') + e.message, 'error')
   }
 }
 
-function showJournalForm(editEntry) {
-  const e = editEntry || {}
-  $('#modalContent').innerHTML = `
-    <h2 style="font-size:18px;font-weight:700;margin-bottom:16px">${e.id ? t('editJournal') : t('newJournal')}</h2>
-    <div class="form-group">
-      <label>${t('title')}</label>
-      <input type="text" id="journalTitle" value="${e.title || ''}" placeholder="${t('titlePlaceholder')}">
-    </div>
-    <div class="form-group">
-      <label>${t('content')}</label>
-      <textarea id="journalContent" placeholder="${t('contentPlaceholder')}">${e.content || ''}</textarea>
-    </div>
-    <button class="btn-primary" id="saveJournalBtn">${e.id ? t('updateEntry') : t('saveEntry')}</button>
-    <button class="modal-close">${t('cancel')}</button>
-  `
-  $('#modalOverlay').classList.add('show')
-  $('#saveJournalBtn').addEventListener('click', async () => {
-    const title = $('#journalTitle').value.trim()
-    const content = $('#journalContent').value.trim()
-    if (!title || !content) { showToast(t('titleRequired'), 'error'); return }
-    try {
-      await api('/api/journal', {
-        method: 'POST',
-        body: JSON.stringify({
-          id: e.id || crypto.randomUUID(),
-          date: (e.id ? e.date : new Date().toISOString()),
-          title, content,
-        })
-      })
-      showToast(t('journalSaved'), 'success')
-      closeModal()
-      loadJournals()
-    } catch (err) {
-      showToast(t('error') + err.message, 'error')
-    }
-  })
-  $('#modalContent').querySelector('.modal-close').addEventListener('click', closeModal)
-}
+// ======================================================
+// Edit mood entry
+// ======================================================
+function showEditMood(entry) {
+  const moodLabel = [null, t('terrible'), t('bad'), t('okay'), t('good'), t('great')]
+  let editTags = [...(entry.tags || [])]
+  let editMood = entry.mood_level
+  let editEnergy = entry.energy_level
 
-function showJournalDetail(entry) {
+  function renderEditTags() {
+    if (editTags.length === 0) {
+      et.innerHTML = '<span style="font-size:12px;color:var(--text-muted)">—</span>'
+      return
+    }
+    et.innerHTML = editTags.map(tag =>
+      `<span class="tag" data-tag="${tag}">#${tag} ✕</span>`
+    ).join('')
+    et.querySelectorAll('.tag').forEach(el => {
+      el.addEventListener('click', () => {
+        editTags = editTags.filter(t => t !== el.dataset.tag)
+        renderEditTags()
+      })
+    })
+  }
+
   $('#modalContent').innerHTML = `
-    <h2 style="font-size:20px
+    <h2 style="font-size:18px;font-weight:700;margin-bottom:16px">✏️ ${t('editJournal')}</h2>
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px">${new Date(entry.date).toLocaleDateString()}</div>
+    <div class="mood-grid" id="editMoodGrid">
+      <button class="mood-btn ${editMood===1?'active':''}" data-mood="1"><span class="emoji">😞</span>${moodLabel[1]}</button>
+      <button class="mood-btn ${editMood===2?'active':''}" data-mood="2"><span class="emoji">😕</span>${moodLabel[2]}</button>
+      <button class="mood-btn ${editMood===3?'active':''}" data-mood="3"><span class="emoji">😐</span>${moodLabel[3]}</button>
+      <button class="mood-btn ${editMood===4?'active':''}" data-mood="4"><span class="emoji">😊</span>${moodLabel[4]}</button>
+      <button class="mood-btn ${editMood===5?'active':''}" data-mood="5"><span class="emoji">🥳</span>${moodLabel[5]}</button>
+    </div>
+    <div class="slider-wrap">
+      <label>${t('energyLevel')}</label>
+      <div class="energy-row">
+        <span>😴</span>
+        <input type="range" id="editEnergySlider" min="1" max="5" step="1" value="${editEnergy}">
+        <
