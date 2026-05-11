@@ -1,28 +1,30 @@
 # MoodFlow Architecture
 
 ## Overview
-MoodFlow is a personal mood tracking and journaling application with an iOS frontend, Python backend, and analysis/report generation toolchain.
+MoodFlow is a personal mood tracking and journaling web app. Users open the page in a browser (phone or desktop), log moods and journal entries, and the backend stores and analyzes everything.
 
 ## Architecture Diagram
 ```
 ┌─────────────────────────────────────────────────────┐
-│                    iOS App (SwiftUI)                 │
+│           Browser (Mobile / Desktop)                 │
 │  ┌──────────┐  ┌──────────┐  ┌──────────────────┐  │
 │  │ Mood Log │  │ Journal  │  │ Charts & Trends  │  │
 │  └────┬─────┘  └────┬─────┘  └────────┬─────────┘  │
 │       └──────────┬──┘                 │              │
 │                  ▼                     │              │
 │          ┌──────────────┐             │              │
-│          │  SwiftData   │◄────────────┘              │
-│          │  (Local DB)  │                           │
+│          │  index.html  │◄────────────┘              │
+│          │  (SPA, JS)   │                           │
 │          └──────┬───────┘                           │
 └─────────────────┼───────────────────────────────────┘
-                  │ Sync (optional)
+                  │ HTTP (same origin)
                   ▼
 ┌─────────────────────────────────────────────────────┐
 │              Backend (Python / FastAPI)              │
 │  ┌──────────┐  ┌──────────┐  ┌──────────────────┐  │
 │  │ REST API │  │ SQLite   │  │ Mood Analyzer    │  │
+│  │ (serve   │  │ (data)   │  │ (stats/trends)   │  │
+│  │  frontend)│  │          │  │                  │  │
 │  └──────────┘  └──────────┘  └──────────────────┘  │
 └─────────────────────────────────────────────────────┘
                           │
@@ -36,13 +38,15 @@ MoodFlow is a personal mood tracking and journaling application with an iOS fron
 ```
 
 ## Data Flow
-1. User logs mood/journal on iOS App → stored in local SwiftData
-2. Optional: Sync button pushes data to Backend API
-3. Backend stores in SQLite, runs analysis
-4. CLI scripts generate charts + Word documents from backend data
+1. User opens http://localhost:8000 in browser
+2. Backend serves index.html (static file)
+3. User logs moods / writes journals → JS calls backend API
+4. Backend stores in SQLite, returns results
+5. CLI scripts generate charts + Word documents directly from the database
 
 ## Key Design Decisions
-- **SwiftData**: Native iOS persistence, no server dependency for basic use
-- **FastAPI**: Modern Python API with automatic OpenAPI docs at `/docs`
+- **Single origin**: Backend serves both API and frontend, no CORS complexity
+- **SPA (Single Page App)**: Pure HTML/CSS/JS, no framework, zero build step
+- **Mobile-first CSS**: Adapts to phone and desktop screens automatically
 - **SQLite**: Zero-config, good enough for single-user data
 - **python-docx**: Programmatic Word document generation for reports

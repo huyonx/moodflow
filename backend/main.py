@@ -1,8 +1,10 @@
 """MoodFlow Backend API"""
 from datetime import datetime, date, timedelta
+from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from dateutil import parser
 
@@ -100,6 +102,13 @@ def generate_report(req: ReportRequest):
         "entryCount": len(moods),
         "journalCount": len(journals),
     }
+
+
+# ─── Serve Frontend ─────────────────────────────────────────────────
+
+frontend_dir = Path(__file__).parent.parent / "frontend"
+if frontend_dir.exists():
+    app.mount("/", StaticFiles(directory=str(frontend_dir), html=True), name="frontend")
 
 
 # ─── Run ────────────────────────────────────────────────────────────
