@@ -19,9 +19,11 @@
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex;flex-direction:column}
 
 /* === Header === */
-.header{background:var(--card);padding:16px 20px 12px;border-bottom:1px solid var(--border);flex-shrink:0}
+.header{background:var(--card);padding:12px 20px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:space-between}
 .header h1{font-size:20px;font-weight:700;display:flex;align-items:center;gap:8px}
 .header h1 span{font-size:22px}
+.lang-btn{background:none;border:1px solid var(--border);border-radius:8px;padding:4px 10px;font-size:13px;cursor:pointer;color:var(--text-muted);transition:all .2s}
+.lang-btn:hover{background:var(--primary-light);color:var(--primary);border-color:var(--primary)}
 
 /* === Main Content === */
 .main{flex:1;overflow-y:auto;padding:16px 16px calc(var(--tab-height) + 16px);-webkit-overflow-scrolling:touch}
@@ -95,7 +97,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-seri
 
 /* === Mood Distribution === */
 .dist-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-.dist-row .label{width:80px;font-size:13px;flex-shrink:0}
+.dist-row .label{width:70px;font-size:13px;flex-shrink:0}
 .dist-row .bar-wrap{flex:1;height:18px;background:var(--bg);border-radius:9px;overflow:hidden}
 .dist-row .bar{height:100%;border-radius:9px;transition:width .6s ease}
 .dist-row .pct{width:36px;font-size:12px;color:var(--text-muted);text-align:right;flex-shrink:0}
@@ -142,15 +144,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-seri
   body{max-width:480px;margin:0 auto;border-left:1px solid var(--border);border-right:1px solid var(--border);box-shadow:0 0 40px rgba(0,0,0,.06)}
 }
 
-/* === Badge === */
-.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600}
-.badge.work{background:#eef1ff;color:var(--primary)}
-.badge.health{background:#fff0f0;color:#e03131}
-.badge.social{background:#f3f0ff;color:#845ef7}
-.badge.default{background:var(--bg);color:var(--text-muted)}
-
 /* === Detail View === */
 .detail-content{line-height:1.7;font-size:15px;white-space:pre-wrap}
+
+/* === Tag pills in recent list === */
+.tag-pill{display:inline-block;padding:2px 8px;background:var(--primary-light);color:var(--primary);border-radius:8px;font-size:11px;margin:1px 2px}
 </style>
 </head>
 <body>
@@ -158,6 +156,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-seri
 <!-- Header -->
 <div class="header">
   <h1><span>🌿</span> MoodFlow</h1>
+  <button class="lang-btn" id="langToggle">中文</button>
 </div>
 
 <!-- Main Content -->
@@ -166,23 +165,23 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-seri
   <!-- ==================== PAGE: MOOD ==================== -->
   <div class="page active" id="pageMood">
     <div id="todayCard" class="card">
-      <div class="card-title">Today's Mood</div>
+      <div class="card-title" data-i18n="todayMood">今日心情</div>
       <div id="todayContent">
-        <div class="loading"><div class="spinner"></div>Loading...</div>
+        <div class="loading"><div class="spinner"></div><span data-i18n="loading">加载中...</span></div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">Quick Log</div>
+      <div class="card-title" data-i18n="quickLog">快速记录</div>
       <div class="mood-grid" id="moodGrid">
-        <button class="mood-btn" data-mood="1"><span class="emoji">😞</span>Terrible</button>
-        <button class="mood-btn" data-mood="2"><span class="emoji">😕</span>Bad</button>
-        <button class="mood-btn" data-mood="3"><span class="emoji">😐</span>Okay</button>
-        <button class="mood-btn active" data-mood="4"><span class="emoji">😊</span>Good</button>
-        <button class="mood-btn" data-mood="5"><span class="emoji">🥳</span>Great</button>
+        <button class="mood-btn" data-mood="1"><span class="emoji">😞</span><span data-i18n="terrible">很差</span></button>
+        <button class="mood-btn" data-mood="2"><span class="emoji">😕</span><span data-i18n="bad">不好</span></button>
+        <button class="mood-btn" data-mood="3"><span class="emoji">😐</span><span data-i18n="okay">一般</span></button>
+        <button class="mood-btn active" data-mood="4"><span class="emoji">😊</span><span data-i18n="good">不错</span></button>
+        <button class="mood-btn" data-mood="5"><span class="emoji">🥳</span><span data-i18n="great">超棒</span></button>
       </div>
       <div class="slider-wrap">
-        <label>Energy Level</label>
+        <label><span data-i18n="energyLevel">精力水平</span></label>
         <div class="energy-row">
           <span>😴</span>
           <input type="range" id="energySlider" min="1" max="5" step="1" value="3">
@@ -190,27 +189,27 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-seri
         </div>
       </div>
       <div class="tag-input" style="margin-top:8px">
-        <input type="text" id="tagInput" placeholder="Add tag (e.g. work)">
+        <input type="text" id="tagInput" data-i18n-placeholder="tagPlaceholder" placeholder="添加标签（如：工作）">
         <button id="addTagBtn">+</button>
       </div>
       <div class="tags" id="tagList"></div>
-      <button class="btn-primary" id="saveMoodBtn" style="margin-top:14px">Save Mood</button>
+      <button class="btn-primary" id="saveMoodBtn" style="margin-top:14px" data-i18n="saveMood">保存心情</button>
     </div>
 
     <div class="card">
-      <div class="card-title">Recent History</div>
-      <div id="recentList"><div class="entry-empty">No entries yet</div></div>
+      <div class="card-title" data-i18n="recentHistory">最近记录</div>
+      <div id="recentList"><div class="entry-empty" data-i18n="noEntries">暂无记录</div></div>
     </div>
   </div>
 
   <!-- ==================== PAGE: JOURNAL ==================== -->
   <div class="page" id="pageJournal">
     <div style="display:flex;gap:10px;margin-bottom:12px">
-      <button class="btn-primary" id="newJournalBtn" style="flex:1">✏️ New Entry</button>
+      <button class="btn-primary" id="newJournalBtn" style="flex:1" data-i18n="newEntry">✏️ 新日记</button>
     </div>
     <div class="card">
-      <div class="card-title">Journal Entries</div>
-      <div id="journalList"><div class="entry-empty">No entries yet</div></div>
+      <div class="card-title" data-i18n="journalEntries">日记列表</div>
+      <div id="journalList"><div class="entry-empty" data-i18n="journalEmpty">📝 写下你的第一篇日记吧</div></div>
     </div>
   </div>
 
@@ -219,56 +218,56 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-seri
     <div id="statsOverview"></div>
 
     <div class="card">
-      <div class="card-title">This Week</div>
+      <div class="card-title" data-i18n="thisWeek">本周</div>
       <div class="mini-week" id="miniWeek"></div>
     </div>
 
     <div class="card">
-      <div class="card-title">Mood Distribution</div>
+      <div class="card-title" data-i18n="moodDistribution">心情分布</div>
       <div id="moodDist"></div>
     </div>
 
     <div class="card">
-      <div class="card-title">Analysis</div>
-      <div id="analysisInfo"><div class="entry-empty">No data yet</div></div>
+      <div class="card-title" data-i18n="analysis">分析</div>
+      <div id="analysisInfo"><div class="entry-empty" data-i18n="noData">暂无数据</div></div>
     </div>
   </div>
 
   <!-- ==================== PAGE: SETTINGS ==================== -->
   <div class="page" id="pageSettings">
     <div class="card">
-      <div class="card-title">Connection</div>
+      <div class="card-title" data-i18n="connection">连接</div>
       <div class="form-group">
-        <label>Backend URL</label>
-        <input type="text" id="apiUrl" value="http://localhost:8000">
+        <label><span data-i18n="backendUrl">后端地址</span></label>
+        <input type="text" id="apiUrl">
       </div>
-      <button class="btn-primary" id="testConnBtn">Test Connection</button>
+      <button class="btn-primary" id="testConnBtn" data-i18n="testConnection">测试连接</button>
     </div>
 
     <div class="card">
-      <div class="card-title">Notifications</div>
+      <div class="card-title" data-i18n="notifications">通知</div>
       <div class="setting-row">
         <div class="info">
-          <div class="label">Daily Reminder</div>
-          <div class="desc">Remind me to log my mood each day</div>
+          <div class="label" data-i18n="dailyReminder">每日提醒</div>
+          <div class="desc" data-i18n="reminderDesc">提醒我每天记录心情</div>
         </div>
         <div class="toggle" id="reminderToggle"></div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">Data</div>
+      <div class="card-title" data-i18n="data">数据</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn-secondary" id="exportCsvBtn">📥 Export CSV</button>
         <button class="btn-secondary" id="exportJsonBtn">📥 Export JSON</button>
       </div>
       <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
-        <button class="btn-danger" id="clearDataBtn" style="width:100%">🗑️ Clear All Data</button>
+        <button class="btn-danger" id="clearDataBtn" style="width:100%" data-i18n="clearData">🗑️ 清除所有数据</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">About</div>
+      <div class="card-title" data-i18n="about">关于</div>
       <div class="setting-row">
         <div class="info">
           <div class="label">Version</div>
@@ -281,10 +280,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-seri
 
 <!-- Tab Bar -->
 <div class="tab-bar">
-  <button class="tab-btn active" data-tab="Mood"><span class="icon">😊</span>Mood</button>
-  <button class="tab-btn" data-tab="Journal"><span class="icon">📖</span>Journal</button>
-  <button class="tab-btn" data-tab="Trends"><span class="icon">📊</span>Trends</button>
-  <button class="tab-btn" data-tab="Settings"><span class="icon">⚙️</span>Settings</button>
+  <button class="tab-btn active" data-tab="Mood"><span class="icon">😊</span><span data-i18n="tabMood">心情</span></button>
+  <button class="tab-btn" data-tab="Journal"><span class="icon">📖</span><span data-i18n="tabJournal">日记</span></button>
+  <button class="tab-btn" data-tab="Trends"><span class="icon">📊</span><span data-i18n="tabTrends">趋势</span></button>
+  <button class="tab-btn" data-tab="Settings"><span class="icon">⚙️</span><span data-i18n="tabSettings">设置</span></button>
 </div>
 
 <!-- Modal Overlay -->
@@ -300,10 +299,144 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-seri
 
 <script>
 // ======================================================
+// i18n Translations
+// ======================================================
+const LANG = {
+  zh: {
+    // Static labels
+    todayMood: '今日心情', quickLog: '快速记录', energyLevel: '精力水平',
+    recentHistory: '最近记录', noEntries: '暂无记录',
+    tagPlaceholder: '添加标签（如：工作）', saveMood: '保存心情',
+    saving: '保存中...', moodSaved: '心情已保存！',
+    // Mood labels
+    terrible: '很差', bad: '不好', okay: '一般', good: '不错', great: '超棒',
+    // Today card
+    noMoodToday: '今天还没有记录', backendOffline: '后端未连接',
+    goToSettings: '前往设置页面配置',
+    // Journal
+    newEntry: '✏️ 新日记', journalEntries: '日记列表',
+    journalEmpty: '📝 写下你的第一篇日记吧',
+    newJournal: '新日记', editJournal: '编辑日记',
+    title: '标题', content: '内容', saveEntry: '保存', updateEntry: '更新',
+    cancel: '取消', titleRequired: '标题和内容不能为空',
+    journalSaved: '日记已保存！',
+    titlePlaceholder: '你在想什么？', contentPlaceholder: '写下你的想法...',
+    // Trends
+    overview: '概览', thisWeek: '本周', moodDistribution: '心情分布',
+    analysis: '分析', noData: '暂无数据',
+    totalEntries: '总记录', avgMood: '平均心情', avgEnergy: '平均精力',
+    trend: '趋势', insufficientData: '数据不足',
+    needMoreData: '需要至少 2 条记录才能分析趋势',
+    bestDay: '最佳一天', toughestDay: '最难一天',
+    topTags: '热门标签',
+    trendImproving: '📈 在变好', trendDeclining: '📉 在下降', trendStable: '➡️ 保持稳定',
+    tipImproving: '情况在好转！🌈', tipDeclining: '想想是什么影响了你的心情 💭',
+    tipStable: '你的心情很稳定 🎯',
+    // Week days
+    weekdays: ['日', '一', '二', '三', '四', '五', '六'],
+    // Settings
+    connection: '连接', backendUrl: '后端地址', testConnection: '测试连接',
+    testing: '测试中...', connected: '✅ 已连接！', connectionFailed: '❌ 连接失败：',
+    notifications: '通知', dailyReminder: '每日提醒', reminderDesc: '提醒我每天记录心情',
+    reminderOn: '提醒已开启', reminderOff: '提醒已关闭',
+    data: '数据', clearData: '🗑️ 清除所有数据',
+    clearConfirm: '确定要删除所有心情和日记数据吗？此操作不可恢复。',
+    clearHint: '请手动删除数据库文件后重启服务端',
+    about: '关于',
+    exported: '导出成功',
+    exportFailed: '导出失败：',
+    // Tabs
+    tabMood: '心情', tabJournal: '日记', tabTrends: '趋势', tabSettings: '设置',
+    // Misc
+    loading: '加载中...', error: '错误：',
+    // Language toggle
+    langSwitch: 'EN',
+    // Insights
+    noInsights: '暂无洞察',
+  },
+  en: {
+    todayMood: "Today's Mood", quickLog: 'Quick Log', energyLevel: 'Energy Level',
+    recentHistory: 'Recent History', noEntries: 'No entries yet',
+    tagPlaceholder: 'Add tag (e.g. work)', saveMood: 'Save Mood',
+    saving: 'Saving...', moodSaved: 'Mood saved!',
+    terrible: 'Terrible', bad: 'Bad', okay: 'Okay', good: 'Good', great: 'Great',
+    noMoodToday: 'No mood logged today', backendOffline: 'Backend not connected',
+    goToSettings: 'Go to Settings to configure',
+    newEntry: '✏️ New Entry', journalEntries: 'Journal Entries',
+    journalEmpty: '📝 Start writing your first journal entry',
+    newJournal: 'New Entry', editJournal: 'Edit Entry',
+    title: 'Title', content: 'Content', saveEntry: 'Save Entry', updateEntry: 'Update',
+    cancel: 'Cancel', titleRequired: 'Title and content required',
+    journalSaved: 'Journal saved!',
+    titlePlaceholder: "What's on your mind?", contentPlaceholder: 'Write your thoughts...',
+    overview: 'Overview', thisWeek: 'This Week', moodDistribution: 'Mood Distribution',
+    analysis: 'Analysis', noData: 'No data yet',
+    totalEntries: 'Total', avgMood: 'Avg Mood', avgEnergy: 'Avg Energy',
+    trend: 'Trend', insufficientData: 'Need more data',
+    needMoreData: 'Need at least 2 entries to analyze trends',
+    bestDay: 'Best day', toughestDay: 'Toughest day',
+    topTags: 'Top tags',
+    trendImproving: '📈 Improving', trendDeclining: '📉 Declining', trendStable: '➡️ Stable',
+    tipImproving: "Things are looking up! 🌈", tipDeclining: "Consider what might be affecting your mood 💭",
+    tipStable: "Your mood is stable 🎯",
+    weekdays: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+    connection: 'Connection', backendUrl: 'Backend URL', testConnection: 'Test Connection',
+    testing: 'Testing...', connected: '✅ Connected!', connectionFailed: '❌ Connection failed: ',
+    notifications: 'Notifications', dailyReminder: 'Daily Reminder',
+    reminderDesc: 'Remind me to log my mood each day',
+    reminderOn: 'Reminder enabled', reminderOff: 'Reminder disabled',
+    data: 'Data', clearData: '🗑️ Clear All Data',
+    clearConfirm: "Delete all mood and journal data? This cannot be undone.",
+    clearHint: 'Manual deletion via API not supported — delete DB file and restart',
+    about: 'About',
+    exported: 'Exported successfully',
+    exportFailed: 'Export failed: ',
+    tabMood: 'Mood', tabJournal: 'Journal', tabTrends: 'Trends', tabSettings: 'Settings',
+    loading: 'Loading...', error: 'Error: ',
+    langSwitch: '中文',
+    noInsights: 'No insights yet',
+  }
+}
+
+let currentLang = localStorage.getItem('moodflow_lang') || 'zh'
+
+function t(key) {
+  return LANG[currentLang]?.[key] ?? LANG['en']?.[key] ?? key
+}
+
+function applyLang() {
+  // Update all data-i18n elements
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n)
+  })
+  // Update placeholders
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    el.placeholder = t(el.dataset.i18nPlaceholder)
+  })
+  // Update lang toggle button text
+  document.getElementById('langToggle').textContent = t('langSwitch')
+}
+
+// Language toggle
+document.getElementById('langToggle').addEventListener('click', () => {
+  currentLang = currentLang === 'zh' ? 'en' : 'zh'
+  localStorage.setItem('moodflow_lang', currentLang)
+  applyLang()
+  // Re-render dynamic content
+  const activeTab = document.querySelector('.tab-btn.active')
+  if (activeTab) {
+    if (activeTab.dataset.tab === 'Trends') loadTrends()
+    else if (activeTab.dataset.tab === 'Journal') loadJournals()
+    else { loadToday(); loadRecent() }
+  }
+  showToast(currentLang === 'zh' ? '已切换为中文' : 'Switched to English')
+})
+
+// ======================================================
 // State
 // ======================================================
 const state = {
-  apiUrl: localStorage.getItem('moodflow_api_url') || 'http://localhost:8000',
+  apiUrl: localStorage.getItem('moodflow_api_url') || '',
   reminder: localStorage.getItem('moodflow_reminder') === 'true',
   selectedMood: 4,
   energyLevel: 3,
@@ -312,11 +445,10 @@ const state = {
   journals: [],
 }
 
-// ======================================================
-// DOM refs
-// ======================================================
 const $ = s => document.querySelector(s)
 const $$ = s => document.querySelectorAll(s)
+const EMOJIS = ['','😞','😕','😐','😊','🥳']
+const MOOD_COLORS = ['','var(--mood-1)','var(--mood-2)','var(--mood-3)','var(--mood-4)','var(--mood-5)']
 
 // ======================================================
 // API helpers
@@ -336,11 +468,11 @@ async function api(path, opts = {}) {
 // ======================================================
 let toastTimer
 function showToast(msg, type = '') {
-  const t = $('#toast')
-  t.textContent = msg; t.className = 'toast ' + type
+  const el = $('#toast')
+  el.textContent = msg; el.className = 'toast ' + type
   clearTimeout(toastTimer)
-  requestAnimationFrame(() => t.classList.add('show'))
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2500)
+  requestAnimationFrame(() => el.classList.add('show'))
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2500)
 }
 
 // ======================================================
@@ -391,7 +523,7 @@ $('#tagInput').addEventListener('keydown', e => {
 
 function renderTags() {
   if (state.tags.length === 0) {
-    $('#tagList').innerHTML = '<span style="font-size:12px;color:var(--text-muted)">No tags</span>'
+    $('#tagList').innerHTML = '<span style="font-size:12px;color:var(--text-muted)">—</span>'
     return
   }
   $('#tagList').innerHTML = state.tags.map(t =>
@@ -409,7 +541,7 @@ renderTags()
 // Save mood
 $('#saveMoodBtn').addEventListener('click', async () => {
   const btn = $('#saveMoodBtn')
-  btn.disabled = true; btn.textContent = 'Saving...'
+  btn.disabled = true; btn.textContent = t('saving')
   try {
     await api('/api/moods', {
       method: 'POST',
@@ -421,14 +553,14 @@ $('#saveMoodBtn').addEventListener('click', async () => {
         tags: state.tags,
       })
     })
-    showToast('Mood saved!', 'success')
+    showToast(t('moodSaved'), 'success')
     state.tags = []; renderTags()
     loadToday()
     loadRecent()
   } catch (e) {
-    showToast('Error: ' + e.message, 'error')
+    showToast(t('error') + e.message, 'error')
   }
-  btn.disabled = false; btn.textContent = 'Save Mood'
+  btn.disabled = false; btn.textContent = t('saveMood')
 })
 
 // ======================================================
@@ -443,23 +575,22 @@ async function loadToday() {
       return d.toDateString() === n.toDateString()
     })
     if (today) {
-      const emojis = ['','😞','😕','😐','😊','🥳']
-      const labels = ['','Terrible','Bad','Okay','Good','Great']
+      const moodLabel = [null, t('terrible'), t('bad'), t('okay'), t('good'), t('great')]
       c.innerHTML = `
         <div style="text-align:center;padding:8px 0">
-          <div style="font-size:56px">${emojis[today.moodLevel]}</div>
-          <div style="font-size:18px;font-weight:600;margin:4px 0">${labels[today.moodLevel]}</div>
+          <div style="font-size:56px">${EMOJIS[today.mood_level]}</div>
+          <div style="font-size:20px;font-weight:600;margin:4px 0">${moodLabel[today.mood_level]}</div>
           <div style="font-size:13px;color:var(--text-muted)">
-            Energy: ${'⚡'.repeat(today.energyLevel)}${'⚡'.repeat(5 - today.energyLevel)}
+            ${t('energyLevel')}: ${'⚡'.repeat(today.energy_level)}${'⚡'.repeat(5 - today.energy_level)}
           </div>
-          ${today.tags?.length ? `<div style="font-size:12px;color:var(--primary);margin-top:4px">${today.tags.map(t=>'#'+t).join(' ')}</div>` : ''}
+          ${today.tags?.length ? `<div style="margin-top:8px;display:flex;justify-content:center;gap:4px;flex-wrap:wrap">${today.tags.map(t => `<span class="tag-pill">#${t}</span>`).join('')}</div>` : ''}
         </div>
       `
     } else {
       c.innerHTML = `
         <div style="text-align:center;padding:12px 0">
           <div style="font-size:40px;margin-bottom:6px">🌤️</div>
-          <div style="font-size:15px;color:var(--text-muted)">No mood logged today</div>
+          <div style="font-size:15px;color:var(--text-muted)">${t('noMoodToday')}</div>
         </div>
       `
     }
@@ -467,8 +598,8 @@ async function loadToday() {
     if (e.message.includes('fetch')) {
       c.innerHTML = `<div style="text-align:center;padding:12px;color:var(--text-muted)">
         <div style="font-size:28px;margin-bottom:6px">🔌</div>
-        <div style="font-size:14px">Backend not connected</div>
-        <div style="font-size:12px;margin-top:4px">Go to Settings to configure</div>
+        <div style="font-size:14px">${t('backendOffline')}</div>
+        <div style="font-size:12px;margin-top:4px">${t('goToSettings')}</div>
       </div>`
     } else {
       c.innerHTML = `<div style="text-align:center;padding:12px;color:#e03131">⚠️ ${e.message}</div>`
@@ -483,26 +614,26 @@ async function loadRecent() {
   try {
     const moods = await api('/api/moods')
     state.moods = moods
-    const emojis = ['','😞','😕','😐','😊','🥳']
-    const recent = moods.slice(0, 7)
+    const recent = moods.slice(0, 10)
+    const moodLabel = [null, t('terrible'), t('bad'), t('okay'), t('good'), t('great')]
     if (recent.length === 0) {
-      $('#recentList').innerHTML = '<div class="entry-empty">No entries yet</div>'
+      $('#recentList').innerHTML = `<div class="entry-empty">${t('noEntries')}</div>`
       return
     }
     $('#recentList').innerHTML = recent.map(m => `
       <div class="entry-item">
         <div class="meta">
           <span>${new Date(m.date).toLocaleDateString()}</span>
-          <span>${emojis[m.moodLevel]}</span>
+          <span>${EMOJIS[m.mood_level]}</span>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-size:14px">${['','Terrible','Bad','Okay','Good','Great'][m.moodLevel]}</span>
-          ${m.tags?.length ? `<span style="font-size:12px;color:var(--primary)">${m.tags.map(t=>'#'+t).join(' ')}</span>` : ''}
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <span style="font-size:14px;font-weight:500">${moodLabel[m.mood_level]}</span>
+          ${m.tags?.length ? `<span style="font-size:11px;color:var(--primary);text-align:right;max-width:50%">${m.tags.map(t=>'<span class="tag-pill">#'+t+'</span>').join('')}</span>` : ''}
         </div>
       </div>
     `).join('')
   } catch (e) {
-    if (!e.message.includes('fetch')) showToast('Error loading mood history', 'error')
+    if (!e.message.includes('fetch')) showToast(t('error') + e.message, 'error')
   }
 }
 
@@ -516,7 +647,7 @@ async function loadJournals() {
     const entries = await api('/api/journal')
     state.journals = entries
     if (entries.length === 0) {
-      $('#journalList').innerHTML = '<div class="entry-empty">📝 Start writing your first journal entry</div>'
+      $('#journalList').innerHTML = `<div class="entry-empty">${t('journalEmpty')}</div>`
       return
     }
     $('#journalList').innerHTML = entries.map(e => `
@@ -535,30 +666,30 @@ async function loadJournals() {
       })
     })
   } catch (e) {
-    if (!e.message.includes('fetch')) showToast('Error loading journal entries', 'error')
+    if (!e.message.includes('fetch')) showToast(t('error') + e.message, 'error')
   }
 }
 
 function showJournalForm(editEntry) {
   const e = editEntry || {}
   $('#modalContent').innerHTML = `
-    <h2 style="font-size:18px;font-weight:700;margin-bottom:16px">${e.id ? 'Edit' : 'New'} Journal Entry</h2>
+    <h2 style="font-size:18px;font-weight:700;margin-bottom:16px">${e.id ? t('editJournal') : t('newJournal')}</h2>
     <div class="form-group">
-      <label>Title</label>
-      <input type="text" id="journalTitle" value="${e.title || ''}" placeholder="What's on your mind?">
+      <label>${t('title')}</label>
+      <input type="text" id="journalTitle" value="${e.title || ''}" placeholder="${t('titlePlaceholder')}">
     </div>
     <div class="form-group">
-      <label>Content</label>
-      <textarea id="journalContent" placeholder="Write your thoughts...">${e.content || ''}</textarea>
+      <label>${t('content')}</label>
+      <textarea id="journalContent" placeholder="${t('contentPlaceholder')}">${e.content || ''}</textarea>
     </div>
-    <button class="btn-primary" id="saveJournalBtn">${e.id ? 'Update' : 'Save'} Entry</button>
-    <button class="modal-close">Cancel</button>
+    <button class="btn-primary" id="saveJournalBtn">${e.id ? t('updateEntry') : t('saveEntry')}</button>
+    <button class="modal-close">${t('cancel')}</button>
   `
   $('#modalOverlay').classList.add('show')
   $('#saveJournalBtn').addEventListener('click', async () => {
     const title = $('#journalTitle').value.trim()
     const content = $('#journalContent').value.trim()
-    if (!title || !content) { showToast('Title and content required', 'error'); return }
+    if (!title || !content) { showToast(t('titleRequired'), 'error'); return }
     try {
       await api('/api/journal', {
         method: 'POST',
@@ -568,11 +699,11 @@ function showJournalForm(editEntry) {
           title, content,
         })
       })
-      showToast('Journal saved!', 'success')
+      showToast(t('journalSaved'), 'success')
       closeModal()
       loadJournals()
     } catch (err) {
-      showToast('Error: ' + err.message, 'error')
+      showToast(t('error') + err.message, 'error')
     }
   })
   $('#modalContent').querySelector('.modal-close').addEventListener('click', closeModal)
@@ -580,203 +711,4 @@ function showJournalForm(editEntry) {
 
 function showJournalDetail(entry) {
   $('#modalContent').innerHTML = `
-    <h2 style="font-size:20px;font-weight:700;margin-bottom:6px">${entry.title}</h2>
-    <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px">${new Date(entry.date).toLocaleDateString()}</div>
-    <div class="detail-content">${entry.content}</div>
-    <button class="btn-primary" style="margin-top:16px" id="editFromDetail">Edit</button>
-    <button class="modal-close" style="margin-top:8px">Close</button>
-  `
-  $('#modalOverlay').classList.add('show')
-  $('#editFromDetail').addEventListener('click', () => showJournalForm(entry))
-  $('#modalContent').querySelector('.modal-close').addEventListener('click', closeModal)
-}
-
-// ======================================================
-// Trends
-// ======================================================
-async function loadTrends() {
-  try {
-    const [moods, stats] = await Promise.all([
-      api('/api/moods'),
-      api('/api/moods/stats').catch(() => null),
-    ])
-    state.moods = moods
-    renderStats(stats)
-    renderMiniWeek(moods)
-    renderDistribution(moods)
-    renderAnalysis(moods, stats)
-  } catch (e) {
-    if (!e.message.includes('fetch')) showToast('Error loading trends', 'error')
-  }
-}
-
-function renderStats(stats) {
-  if (!stats || stats.totalEntries === 0) {
-    $('#statsOverview').innerHTML = `
-      <div class="card"><div class="card-title">Overview</div>
-      <div class="entry-empty">Log some moods to see statistics</div></div>`
-    return
-  }
-  const trendText = { improving: '📈 Improving', declining: '📉 Declining', stable: '➡️ Stable', insufficient_data: '⏳ Need more data' }
-  const trend = stats.trend || 'insufficient_data'
-  $('#statsOverview').innerHTML = `
-    <div class="stats-grid">
-      <div class="stat-card"><div class="num">${stats.totalEntries}</div><div class="lbl">Total Entries</div></div>
-      <div class="stat-card"><div class="num">${stats.averageMood ?? '—'}</div><div class="lbl">Avg Mood /5</div></div>
-      <div class="stat-card"><div class="num">${stats.averageEnergy ?? '—'}</div><div class="lbl">Avg Energy /5</div></div>
-      <div class="stat-card"><div class="num">${trendText[trend]}</div><div class="lbl">Trend</div></div>
-    </div>
-  `
-}
-
-function renderMiniWeek(moods) {
-  const days = []
-  const emojis = ['','😞','😕','😐','😊','🥳']
-  const dow = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date(); d.setDate(d.getDate() - i)
-    const found = moods.find(m => new Date(m.date).toDateString() === d.toDateString())
-    days.push({
-      dow: dow[d.getDay()],
-      emoji: found ? emojis[found.moodLevel] : '—',
-      hasData: !!found,
-    })
-  }
-  $('#miniWeek').innerHTML = days.map(d => `
-    <div class="mini-day ${d.hasData ? 'has-data' : ''}">
-      <span class="dow">${d.dow}</span>
-      <span class="emoji">${d.emoji}</span>
-    </div>
-  `).join('')
-}
-
-function renderDistribution(moods) {
-  if (moods.length === 0) {
-    $('#moodDist').innerHTML = '<div style="height:40px"></div>'
-    return
-  }
-  const dist = {}
-  const labels = ['','Terrible','Bad','Okay','Good','Great']
-  const colors = ['','var(--mood-1)','var(--mood-2)','var(--mood-3)','var(--mood-4)','var(--mood-5)']
-  moods.forEach(m => { dist[m.moodLevel] = (dist[m.moodLevel] || 0) + 1 })
-  const total = moods.length
-  $('#moodDist').innerHTML = Object.entries(dist).sort((a,b) => a[0]-b[0]).map(([level, count]) => `
-    <div class="dist-row">
-      <span class="label">${labels[level]}</span>
-      <div class="bar-wrap">
-        <div class="bar" style="width:${(count/total*100).toFixed(0)}%;background:${colors[level]}"></div>
-      </div>
-      <span class="pct">${(count/total*100).toFixed(0)}%</span>
-    </div>
-  `).join('')
-}
-
-function renderAnalysis(moods, stats) {
-  if (!moods || moods.length < 2) {
-    $('#analysisInfo').innerHTML = '<div class="entry-empty">Need at least 2 entries to analyze trends</div>'
-    return
-  }
-  const topTags = stats?.topTags?.slice(0, 5) || []
-  const emojis = ['','😞','😕','😐','😊','🥳']
-  const best = moods.reduce((a, b) => a.moodLevel > b.moodLevel ? a : b)
-  const worst = moods.reduce((a, b) => a.moodLevel < b.moodLevel ? a : b)
-
-  let html = ''
-  if (best && best.moodLevel >= 4) {
-    html += `<p style="margin-bottom:6px">🌟 <strong>Best day:</strong> ${emojis[best.moodLevel]} ${new Date(best.date).toLocaleDateString()}</p>`
-  }
-  if (worst && worst.moodLevel <= 2) {
-    html += `<p style="margin-bottom:6px">🌧️ <strong>Toughest day:</strong> ${emojis[worst.moodLevel]} ${new Date(worst.date).toLocaleDateString()}</p>`
-  }
-  if (topTags.length > 0) {
-    html += `<p style="margin-bottom:6px">🏷️ <strong>Top tags:</strong> ${topTags.map((t,i) => `#${t.tag}`).join(', ')}</p>`
-  }
-  if (stats?.trend) {
-    const tip = stats.trend === 'improving' ? 'Things are looking up! 🌈' :
-                stats.trend === 'declining' ? 'Consider what might be affecting your mood 💭' :
-                'Your mood is stable 🎯'
-    html += `<p style="margin-bottom:0">💡 ${tip}</p>`
-  }
-  $('#analysisInfo').innerHTML = html || '<div class="entry-empty">No insights yet</div>'
-}
-
-// ======================================================
-// Settings
-// ======================================================
-$('#apiUrl').value = state.apiUrl
-$('#apiUrl').addEventListener('change', function() {
-  state.apiUrl = this.value.replace(/\/+$/, '')
-  localStorage.setItem('moodflow_api_url', state.apiUrl)
-})
-
-$('#testConnBtn').addEventListener('click', async () => {
-  const btn = $('#testConnBtn')
-  btn.textContent = 'Testing...'; btn.disabled = true
-  try {
-    const data = await api('/api/health')
-    showToast('✅ Connected! Server: ' + data.status, 'success')
-  } catch (e) {
-    showToast('❌ Connection failed: ' + e.message, 'error')
-  }
-  btn.textContent = 'Test Connection'; btn.disabled = false
-})
-
-// Reminder toggle
-const remToggle = $('#reminderToggle')
-remToggle.classList.toggle('on', state.reminder)
-remToggle.addEventListener('click', () => {
-  state.reminder = !state.reminder
-  remToggle.classList.toggle('on', state.reminder)
-  localStorage.setItem('moodflow_reminder', state.reminder)
-  showToast(state.reminder ? 'Reminder enabled' : 'Reminder disabled')
-})
-
-// Export
-$('#exportCsvBtn').addEventListener('click', () => exportData('csv'))
-$('#exportJsonBtn').addEventListener('click', () => exportData('json'))
-async function exportData(format) {
-  try {
-    let data
-    if (format === 'csv') {
-      const moods = await api('/api/moods')
-      const header = 'id,date,moodLevel,energyLevel,tags\n'
-      const rows = moods.map(m => `${m.id},${m.date},${m.moodLevel},${m.energyLevel},"${(m.tags||[]).join(';')}"`).join('\n')
-      data = header + rows
-    } else {
-      data = JSON.stringify(await api('/api/moods'), null, 2)
-    }
-    const blob = new Blob([data], { type: 'text/plain' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url; a.download = `moodflow_export.${format}`
-    a.click(); URL.revokeObjectURL(url)
-    showToast(`Exported as ${format.toUpperCase()}`, 'success')
-  } catch (e) {
-    showToast('Export failed: ' + e.message, 'error')
-  }
-}
-
-// Clear data
-$('#clearDataBtn').addEventListener('click', async () => {
-  if (!confirm('Delete all mood and journal data? This cannot be undone.')) return
-  showToast('Manual deletion via API not supported — delete DB file and restart', '')
-})
-
-// ======================================================
-// Modal
-// ======================================================
-function closeModal() {
-  $('#modalOverlay').classList.remove('show')
-}
-$('#modalOverlay').addEventListener('click', function(e) {
-  if (e.target === this) closeModal()
-})
-
-// ======================================================
-// Init
-// ======================================================
-loadToday()
-loadRecent()
-</script>
-</body>
-</html>
+    <h2 style="font-size:20px
